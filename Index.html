@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Séance Haut du Corps</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0e0e0e;
+    --surface: #161616;
+    --card: #1c1c1c;
+    --accent: #e8ff47;
+    --accent2: #ff6b35;
+    --text: #f0f0f0;
+    --muted: #666;
+    --border: #2a2a2a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    padding: 0 0 60px;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  h1 {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2.2rem, 8vw, 3.2rem);
+    letter-spacing: 2px;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .subtitle {
+    font-size: 0.78rem;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .badges {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .badge.highlight {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .progress-bar-wrap {
+    margin-top: 14px;
+    background: var(--border);
+    height: 3px;
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  .progress-label {
+    margin-top: 5px;
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* BLOC SECTION */
+  .section {
+    padding: 0 16px;
+    margin-top: 28px;
+  }
+
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.1rem;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+    padding-left: 4px;
+    border-left: 3px solid var(--accent2);
+    padding-left: 10px;
+  }
+
+  /* ÉCHAUFFEMENT */
+  .warmup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+  }
+
+  .warmup-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 0.82rem;
+  }
+
+  .warmup-item span {
+    display: block;
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 0.75rem;
+    margin-bottom: 2px;
+  }
+
+  /* EXERCICES */
+  .exercise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .exercise-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .exercise-card.done {
+    border-color: var(--accent);
+    opacity: 0.6;
+  }
+
+  .exercise-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ex-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    color: var(--border);
+    line-height: 1;
+    min-width: 36px;
+    transition: color 0.2s;
+  }
+
+  .exercise-card.done .ex-num { color: var(--accent); }
+
+  .ex-info { flex: 1; }
+
+  .ex-name {
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 4px;
+  }
+
+  .ex-meta {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ex-tag {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+  }
+
+  .ex-tag.sets { color: var(--accent2); font-weight: 500; }
+  .ex-tag.reps { color: var(--text); }
+  .ex-tag.rest { color: var(--muted); }
+
+  .ex-equipment {
+    font-size: 0.68rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 8px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .check-btn {
+    background: none;
+    border: 2px solid var(--border);
+    color: var(--muted);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .exercise-card.done .check-btn {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .ex-details {
+    border-top: 1px solid var(--border);
+    padding: 14px 16px;
+    display: none;
+    font-size: 0.82rem;
+    color: #aaa;
+    line-height: 1.6;
+  }
+
+  .ex-details.open { display: block; }
+
+  .ex-tip {
+    background: var(--surface);
+    border-left: 3px solid var(--accent2);
+    padding: 8px 12px;
+    border-radius: 0 6px 6px 0;
+    margin-top: 8px;
+    font-size: 0.78rem;
+    color: #bbb;
+  }
+
+  .sets-tracker {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+  }
+
+  .set-dot {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.7rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+
+  .set-dot.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #000;
+  }
+
+  .sets-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 8px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* TIMER */
+  .timer-section {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    z-index: 200;
+  }
+
+  .timer-display {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    color: var(--accent);
+    letter-spacing: 2px;
+    min-width: 90px;
+  }
+
+  .timer-display.warning { color: var(--accent2); }
+
+  .timer-label {
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .timer-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .btn {
+    padding: 8px 18px;
+    border-radius: 8px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: all 0.15s;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: #d4eb3c; }
+
+  .btn-ghost {
+    background: var(--card);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { border-color: var(--accent); }
+
+  .rest-presets {
+    display: flex;
+    gap: 6px;
+  }
+
+  .preset {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .preset:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* SUPERSET TAG */
+  .superset-tag {
+    background: #2a1a0e;
+    border: 1px solid var(--accent2);
+    color: var(--accent2);
+    font-size: 0.68rem;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    display: inline-block;
+  }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 16px 0;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .exercise-card {
+    animation: fadeIn 0.3s ease both;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>HAUT DU CORPS</h1>
+  </div>
+  <div class="subtitle">Séance complète · Smith Machine + Haltères</div>
+  <div class="badges">
+    <span class="badge highlight">⏱ ~60 min</span>
+    <span class="badge">💪 Poitrine</span>
+    <span class="badge">🔗 Tractions</span>
+    <span class="badge">🏹 Épaules</span>
+    <span class="badge">💪 Bras</span>
+  </div>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">0 / 7 exercices complétés</div>
+</header>
+
+<!-- ÉCHAUFFEMENT -->
+<div class="section">
+  <div class="section-title">Échauffement · 5–8 min</div>
+  <div class="warmup-grid">
+    <div class="warmup-item"><span>2 min</span>Rotations épaules + bras</div>
+    <div class="warmup-item"><span>2 min</span>Band pull-aparts ou croix latérales</div>
+    <div class="warmup-item"><span>2 × 15</span>Pompes légères (tempo lent)</div>
+    <div class="warmup-item"><span>2 × 12</span>Face pulls ou rowing léger haltères</div>
+  </div>
+</div>
+
+<!-- BLOC 1 : POITRINE -->
+<div class="section">
+  <div class="section-title">Bloc 1 · Poitrine</div>
+  <div class="exercise-list">
+
+    <div class="exercise-card" id="card-0">
+      <div class="exercise-header" onclick="toggleDetails(0)">
+        <div class="ex-num">01</div>
+        <div class="ex-info">
+          <div class="ex-name">Développé couché — Smith Machine</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">4 séries</span>
+            <span class="ex-tag reps">8–10 reps</span>
+            <span class="ex-tag rest">⏸ 90 sec</span>
+            <span class="ex-equipment">Smith</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 0)">✓</button>
+      </div>
+      <div class="ex-details" id="details-0">
+        <div>Prise légèrement plus large que les épaules. Descendre la barre jusqu'à effleurer le sternum, coudes à ~45° du corps.</div>
+        <div class="ex-tip">💡 Première série légère en échauffement (50–60% de ta charge), puis monte progressivement.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-0">
+          <div class="set-dot" onclick="toggleSet(0,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(0,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(0,2)">S3</div>
+          <div class="set-dot" onclick="toggleSet(0,3)">S4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="card-1">
+      <div class="exercise-header" onclick="toggleDetails(1)">
+        <div class="ex-num">02</div>
+        <div class="ex-info">
+          <div class="superset-tag">Super-set</div>
+          <div class="ex-name">Écarté haltères incliné</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">3 séries</span>
+            <span class="ex-tag reps">12 reps</span>
+            <span class="ex-tag rest">⏸ enchaîné avec 03</span>
+            <span class="ex-equipment">Haltères + Banc incliné</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 1)">✓</button>
+      </div>
+      <div class="ex-details" id="details-1">
+        <div>Banc à 30–45°. Bras légèrement fléchis, descendre jusqu'à l'étirement, remonter en contrôlant.</div>
+        <div class="ex-tip">💡 Enchaîne directement avec le développé haltères incliné (ex. 03) — repos de 90 sec après les deux.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-1">
+          <div class="set-dot" onclick="toggleSet(1,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(1,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(1,2)">S3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="card-2">
+      <div class="exercise-header" onclick="toggleDetails(2)">
+        <div class="ex-num">03</div>
+        <div class="ex-info">
+          <div class="superset-tag">Super-set</div>
+          <div class="ex-name">Développé haltères incliné</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">3 séries</span>
+            <span class="ex-tag reps">10–12 reps</span>
+            <span class="ex-tag rest">⏸ 90 sec</span>
+            <span class="ex-equipment">Haltères + Banc incliné</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 2)">✓</button>
+      </div>
+      <div class="ex-details" id="details-2">
+        <div>Même position que l'écarté. Appuie en ligne droite, sans verrouiller les coudes en haut.</div>
+        <div class="ex-tip">💡 Après l'écarté, les pectoraux sont pré-fatigués — la charge sera naturellement plus légère.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-2">
+          <div class="set-dot" onclick="toggleSet(2,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(2,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(2,2)">S3</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- BLOC 2 : TRACTIONS & ÉPAULES -->
+<div class="section">
+  <div class="section-title">Bloc 2 · Tractions & Épaules</div>
+  <div class="exercise-list">
+
+    <div class="exercise-card" id="card-3">
+      <div class="exercise-header" onclick="toggleDetails(3)">
+        <div class="ex-num">04</div>
+        <div class="ex-info">
+          <div class="superset-tag">Super 7</div>
+          <div class="ex-name">Tractions pronation (prise large)</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">4 séries</span>
+            <span class="ex-tag reps">7 reps</span>
+            <span class="ex-tag rest">⏸ enchaîné avec 05</span>
+            <span class="ex-equipment">Barre fixe</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 3)">✓</button>
+      </div>
+      <div class="ex-details" id="details-3">
+        <div>Prise large en pronation (paumes vers l'avant). Partir en suspension complète, tirer jusqu'au menton au-dessus de la barre. Descente contrôlée sur 2–3 sec.</div>
+        <div class="ex-tip">💡 Super 7 : enchaîne immédiatement les 7 élévations latérales sans poser les haltères. Le chiffre 7 est fixe — qualité d'exécution avant tout. 2 min de repos après les deux.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-3">
+          <div class="set-dot" onclick="toggleSet(3,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(3,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(3,2)">S3</div>
+          <div class="set-dot" onclick="toggleSet(3,3)">S4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="card-4">
+      <div class="exercise-header" onclick="toggleDetails(4)">
+        <div class="ex-num">05</div>
+        <div class="ex-info">
+          <div class="superset-tag">Super 7</div>
+          <div class="ex-name">Élévations latérales haltères</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">4 séries</span>
+            <span class="ex-tag reps">7 reps</span>
+            <span class="ex-tag rest">⏸ 2 min</span>
+            <span class="ex-equipment">Haltères</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 4)">✓</button>
+      </div>
+      <div class="ex-details" id="details-4">
+        <div>Enchaîné directement après les tractions. Légère inclinaison avant, coudes quasi-tendus. Monter jusqu'à hauteur des épaules, descente lente et contrôlée (2–3 sec).</div>
+        <div class="ex-tip">💡 Les dorsaux sont sous tension pendant les tractions — les latéraux et trapèzes moyens prennent le relais ici. Combo dos/épaules ultra-efficace en 14 reps au total par série.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-4">
+          <div class="set-dot" onclick="toggleSet(4,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(4,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(4,2)">S3</div>
+          <div class="set-dot" onclick="toggleSet(4,3)">S4</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="card-5" style="display:none"></div>
+
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- BLOC 3 : BRAS -->
+<div class="section">
+  <div class="section-title">Bloc 3 · Bras · Finition</div>
+  <div class="exercise-list">
+
+    <div class="exercise-card" id="card-6">
+      <div class="exercise-header" onclick="toggleDetails(6)">
+        <div class="ex-num">07</div>
+        <div class="ex-info">
+          <div class="superset-tag">Super-set</div>
+          <div class="ex-name">Curl barre EZ</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">3 séries</span>
+            <span class="ex-tag reps">10–12 reps</span>
+            <span class="ex-tag rest">⏸ enchaîné avec 08</span>
+            <span class="ex-equipment">Barre EZ</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 6)">✓</button>
+      </div>
+      <div class="ex-details" id="details-6">
+        <div>Prise en semi-supination sur les encoches intérieures de la barre EZ. Coudes collés au corps, monter jusqu'à la contraction maximale, descente lente et contrôlée (2–3 sec).</div>
+        <div class="ex-tip">💡 La forme EZ réduit le stress sur les poignets et les coudes par rapport à une barre droite — idéal pour charger plus lourd en toute sécurité.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-6">
+          <div class="set-dot" onclick="toggleSet(6,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(6,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(6,2)">S3</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="card-7">
+      <div class="exercise-header" onclick="toggleDetails(7)">
+        <div class="ex-num">08</div>
+        <div class="ex-info">
+          <div class="superset-tag">Super-set</div>
+          <div class="ex-name">Extension triceps overhead — Smith Machine</div>
+          <div class="ex-meta">
+            <span class="ex-tag sets">3 séries</span>
+            <span class="ex-tag reps">12–15 reps</span>
+            <span class="ex-tag rest">⏸ 75 sec</span>
+            <span class="ex-equipment">Smith</span>
+          </div>
+        </div>
+        <button class="check-btn" onclick="toggleDone(event, 7)">✓</button>
+      </div>
+      <div class="ex-details" id="details-7">
+        <div>Allongé sur le banc, barre positionnée derrière la tête. Coudes pointés vers le plafond, extension complète sans verrouiller.</div>
+        <div class="ex-tip">💡 La Smith est idéale ici pour la sécurité. Charge légère pour une longue amplitude.</div>
+        <div class="sets-label">Suivi des séries</div>
+        <div class="sets-tracker" id="sets-7">
+          <div class="set-dot" onclick="toggleSet(7,0)">S1</div>
+          <div class="set-dot" onclick="toggleSet(7,1)">S2</div>
+          <div class="set-dot" onclick="toggleSet(7,2)">S3</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- RÉCUPÉRATION -->
+<div class="section" style="margin-bottom: 80px;">
+  <div class="section-title" style="margin-top:10px;">Récupération · 5 min</div>
+  <div class="warmup-grid">
+    <div class="warmup-item"><span>1 min</span>Étirement pectoraux (porte)</div>
+    <div class="warmup-item"><span>1 min</span>Étirement épaules croisées</div>
+    <div class="warmup-item"><span>1 min</span>Étirement triceps overhead</div>
+    <div class="warmup-item"><span>2 min</span>Respiration diaphragmatique</div>
+  </div>
+</div>
+
+<!-- TIMER BAR -->
+<div class="timer-section">
+  <div>
+    <div class="timer-label">Temps de repos</div>
+    <div class="timer-display" id="timerDisplay">00:00</div>
+  </div>
+  <div class="rest-presets">
+    <button class="preset" onclick="startTimer(60)">60s</button>
+    <button class="preset" onclick="startTimer(90)">90s</button>
+    <button class="preset" onclick="startTimer(120)">2min</button>
+  </div>
+  <div class="timer-buttons">
+    <button class="btn btn-ghost" onclick="resetTimer()">Reset</button>
+    <button class="btn btn-primary" id="timerBtn" onclick="toggleTimer()">Start</button>
+  </div>
+</div>
+
+<script>
+  // Timer
+  let timerSeconds = 0;
+  let timerMax = 90;
+  let timerRunning = false;
+  let timerInterval = null;
+
+  function startTimer(sec) {
+    timerMax = sec;
+    timerSeconds = sec;
+    updateTimerDisplay();
+    if (!timerRunning) toggleTimer();
+    else { clearInterval(timerInterval); timerRunning = false; toggleTimer(); }
+  }
+
+  function toggleTimer() {
+    if (timerRunning) {
+      clearInterval(timerInterval);
+      timerRunning = false;
+      document.getElementById('timerBtn').textContent = 'Start';
+    } else {
+      if (timerSeconds <= 0) timerSeconds = timerMax;
+      timerRunning = true;
+      document.getElementById('timerBtn').textContent = 'Pause';
+      timerInterval = setInterval(() => {
+        timerSeconds--;
+        updateTimerDisplay();
+        if (timerSeconds <= 0) {
+          clearInterval(timerInterval);
+          timerRunning = false;
+          document.getElementById('timerBtn').textContent = 'Start';
+          // Vibration if supported
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer() {
+    clearInterval(timerInterval);
+    timerRunning = false;
+    timerSeconds = timerMax;
+    document.getElementById('timerBtn').textContent = 'Start';
+    updateTimerDisplay();
+  }
+
+  function updateTimerDisplay() {
+    const m = Math.floor(timerSeconds / 60).toString().padStart(2, '0');
+    const s = (timerSeconds % 60).toString().padStart(2, '0');
+    const el = document.getElementById('timerDisplay');
+    el.textContent = `${m}:${s}`;
+    el.className = 'timer-display' + (timerSeconds <= 10 && timerSeconds > 0 ? ' warning' : '');
+  }
+
+  // Toggle exercise details
+  function toggleDetails(i) {
+    const d = document.getElementById(`details-${i}`);
+    d.classList.toggle('open');
+  }
+
+  // Toggle done
+  const total = 7;
+  let doneCount = 0;
+
+  function toggleDone(e, i) {
+    e.stopPropagation();
+    const card = document.getElementById(`card-${i}`);
+    const wasDone = card.classList.contains('done');
+    card.classList.toggle('done');
+    doneCount += wasDone ? -1 : 1;
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const pct = (doneCount / total) * 100;
+    document.getElementById('progressBar').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = `${doneCount} / 7 exercices complétés`;
+  }
+
+  // Toggle set dots
+  function toggleSet(exIdx, setIdx) {
+    const dot = document.querySelectorAll(`#sets-${exIdx} .set-dot`)[setIdx];
+    dot.classList.toggle('active');
+    // Auto-start timer
+    startTimer(timerMax);
+  }
+</script>
+</body>
+</html>
